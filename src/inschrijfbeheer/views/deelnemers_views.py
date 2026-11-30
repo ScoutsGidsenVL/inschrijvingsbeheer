@@ -21,6 +21,7 @@ from inschrijfbeheer.utils.paginering import pagineer
 from inschrijfbeheer.utils.soap import haal_lidgegevens
 
 LEDENZOEKER_URL = "https://intranet.scoutsengidsenvlaanderen.be/bin/ledenzoeker_GA/ledenzoeker.asp"
+LIDDETAIL_URL = "https://intranet.scoutsengidsenvlaanderen.be/bin/ledenzoeker_GA/liddetail.asp"
 
 
 @check_rollen
@@ -97,12 +98,16 @@ def deelnemers_detail(request: HttpRequest, id: str) -> HttpResponse:
     except Exception:
         gegevens = None
 
+    # Het id van een geldige deelnemer is het lid-id uit de GA, waarmee de ledenzoeker
+    # rechtstreeks de detailpagina van het lid opent
+    ledenzoeker_url = f"{LIDDETAIL_URL}?{urlencode({'gaid': deelnemer.id})}"
     return render(
         request,
         "deelnemers/deelnemers_detail.html",
         {
             "deelnemer": deelnemer,
             "gegevens": gegevens,
+            "ledenzoeker_url": ledenzoeker_url,
         },
     )
 

@@ -76,6 +76,14 @@ class LidGegevens:
     def volledige_naam(self):
         return f"{self.voornaam} {self.naam}".strip()
 
+    @property
+    def eerste_groep(self) -> str:
+        """Alfanumeriek eerste groepsnummer van het lid, of "" zonder groepen.
+
+        Gewone groepen (bv. A1234G) komen zo vóór nationale groepen (X...).
+        """
+        return min((g.groepsnummer for g in self.groepen if g.groepsnummer), default="")
+
     @classmethod
     def van_respons(cls, resultaat):
         """

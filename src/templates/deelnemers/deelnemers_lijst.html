@@ -14,6 +14,7 @@
             <th>lid-id</th>
             <th>voornaam</th>
             <th>naam</th>
+            <th>groep</th>
         </tr>
     </thead>
     <tbody>
@@ -24,6 +25,7 @@
                 <td>{{ deelnemer.id }}</td>
                 <td>{{ deelnemer.voornaam }}</td>
                 <td>{{ deelnemer.achternaam }}</td>
+                <td>{{ deelnemer.groep|default:"" }}</td>
             </tr>
         {% endfor %}
     </tbody>

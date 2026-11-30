@@ -30,5 +30,6 @@ class IntegreatDeelnemerMapper(Mapper[IntegreatParticipant, LidGegevens | None, 
                 "voornaam": tekst(lid.voornaam),
                 "achternaam": tekst(lid.naam),
                 "mailadres": tekst(lid.emailadres),
+                "groep": lid.eerste_groep or None,
             },
         )

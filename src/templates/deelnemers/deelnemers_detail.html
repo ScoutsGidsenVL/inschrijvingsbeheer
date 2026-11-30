@@ -12,30 +12,6 @@
 <h1>{{ gegevens.volledige_naam }}</h1>
 
 <div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">Lidnummer</div>
-    <div class="detail-attribuut-waarde">
-        {{ gegevens.lidnummer }}
-    </div>
-</div>
-<div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">Klantnummer</div>
-    <div class="detail-attribuut-waarde">
-        {{ gegevens.klantnummer }}
-    </div>
-</div>
-<div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">Geboortedatum</div>
-    <div class="detail-attribuut-waarde">
-        {{ gegevens.geboortedatum|formateer_iso_datum }}
-    </div>
-</div>
-<div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">Geslacht</div>
-    <div class="detail-attribuut-waarde">
-        {{ gegevens.geslacht }}
-    </div>
-</div>
-<div class="detail-attribuut-container">
     <div class="detail-attribuut-label">E-mailadres</div>
     <div class="detail-attribuut-waarde">
         {{ gegevens.emailadres }}
@@ -48,38 +24,28 @@
     </div>
 </div>
 <div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">Gebruikersnaam</div>
+    <div class="detail-attribuut-label">Adres</div>
     <div class="detail-attribuut-waarde">
-        {{ gegevens.gebruikersnaam }}
+        {% for adres in gegevens.adressen %}
+            {% if adres.postadres %}
+                {{ adres.straat }} {{ adres.nummer }}{% if adres.bus %} bus {{ adres.bus }}{% endif %}<br>
+                {{ adres.postcode }} {{ adres.gemeente }}
+            {% endif %}
+        {% endfor %}
     </div>
 </div>
-
-<h2>Groepen en functies</h2>
-
-{% for groep in gegevens.groepen %}
-    <h3>{{ groep.naam }} ({{ groep.groepsnummer }})</h3>
-
-    {% if groep.functies %}
-        <ul>
-            {% for functie in groep.functies %}
-                <li>{{ functie.beschrijving }} ({{ functie.code }}), sinds {{ functie.bdatum|formateer_iso_datum }}</li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>Geen functies bij deze groep.</p>
-    {% endif %}
-{% empty %}
-    <p>Geen groepen gevonden voor dit lid.</p>
-{% endfor %}
-<h2>Adressen</h2>
-{% for adres in gegevens.adressen %}
-    {% if adres.postadres %}
-        <p>{{ adres.straat }} {{ adres.nummer }}<br>
-        {{ adres.postcode }} {{ adres.gemeente }}</p>
-    {% endif %}
-{% empty %}
-    <p>Geen adressen gevonden voor dit lid.</p>
-{% endfor %}
+<div class="detail-attribuut-container">
+    <div class="detail-attribuut-label">Geboortedatum</div>
+    <div class="detail-attribuut-waarde">
+        {{ gegevens.geboortedatum|formateer_iso_datum }}
+    </div>
+</div>
+<div class="detail-attribuut-container">
+    <div class="detail-attribuut-label">Groep</div>
+    <div class="detail-attribuut-waarde">
+        {{ gegevens.eerste_groep }}
+    </div>
+</div>
 
 {% else %}
     <div class="foutboodschap">
@@ -87,5 +53,7 @@
         <div class="foutboodschap-tekst">De gegevens van de deelnemer konden niet opgehaald worden</div>
     </div>
 {% endif %}
+
+<p><a href="{{ ledenzoeker_url }}" target="_blank" rel="noopener">Open {{ deelnemer }} in de ledenzoeker</a></p>
 
 {% endblock deelnemers_content %}

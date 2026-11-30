@@ -36,5 +36,6 @@ class WeezDeelnemerMapper(Mapper[InschrijvingsGegevens, Uitkomst[LidGegevens], D
                 "voornaam": lid.voornaam,
                 "achternaam": lid.naam,
                 "mailadres": lid.emailadres,
+                "groep": lid.eerste_groep or None,
             },
         )

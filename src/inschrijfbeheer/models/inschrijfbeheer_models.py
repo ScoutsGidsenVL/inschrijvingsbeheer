@@ -45,6 +45,7 @@ class Deelnemer(models.Model):
         achternaam (str): achternaam van het lid
         mailadres (str): mailadres van het lid
         foutboodschap (str): boodschap bij het lid als het foutief is. Nullable
+        groep (str): alfanumeriek eerste groepsnummer van het lid in de GA. Nullable
     """
 
     id = models.CharField(primary_key=True, max_length=255, default=volgende_deelnemer_id)
@@ -52,6 +53,7 @@ class Deelnemer(models.Model):
     achternaam = models.CharField(null=False)
     mailadres = models.CharField(null=False)
     foutboodschap = models.TextField(null=True)
+    groep = models.CharField(null=True)
 
     class Meta:
         app_label = "inschrijfbeheer"
