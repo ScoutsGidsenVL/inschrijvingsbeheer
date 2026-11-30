@@ -17,7 +17,7 @@ dependencies = [
   "PyJWT[crypto]>=2.15.0,<3",
   "pypdf>=6.21.4,<7",
   "python-dotenv>=1.2.4,<2",
-  "reportlab>=5.1.0,<6",
+  "reportlab>=5.1.2,<6",
   "requests>=2.34.2,<3",
   "urllib3>=2.8.0,<3",
   "zeep>=4.3.3,<5",
@@ -28,7 +28,7 @@ dependencies = [
 dev = [
   "pytest>=8.3",
   "pytest-django>=4.10",
-  "ruff>=0.17.5,<0.18",
+  "ruff>=0.17.6,<0.18",
 ]
 
 [tool.uv]
