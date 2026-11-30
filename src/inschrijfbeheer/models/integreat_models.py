@@ -97,6 +97,9 @@ class IntegreatRegistration(models.Model):
         price (float): prijs die deelnemer betaalde. Nullable
         annulatie (datetime): datum waarop deelnemer annuleerde, annulatie is afleidbaar. Nullable
         canceledmotivation (str): reden voor annulatie. Nullable
+        afmelding (datetime): datum van uitschrijving. Nullable
+        status (int): oid van Integreat_RegistrationStatus (1 concept, 2 bevestigd,
+            3 geannuleerd). Nullable
         deelnemers_type (IntegreatParticipantType): type van de deelnemer. Nullable
         tijdstip (datetime): moment van inschrijving. Nullable
     """
@@ -116,6 +119,8 @@ class IntegreatRegistration(models.Model):
         db_column="Cancelation", blank=True, null=True
     )  # Field name made lowercase.
     canceledmotivation = models.TextField(db_column="CanceledMotivation", blank=True, null=True)
+    afmelding = models.DateTimeField(db_column="DeregistrationDate", blank=True, null=True)
+    status = models.BigIntegerField(db_column="Status", blank=True, null=True)
     deelnemers_type = models.ForeignKey(
         IntegreatParticipantType,
         models.DO_NOTHING,
@@ -130,6 +135,27 @@ class IntegreatRegistration(models.Model):
         managed = False
         db_table = "Integreat_Registration"
         unique_together = (("deelnemer", "seminar"),)
+
+
+class IntegreatRegistrationSeminarSession(models.Model):
+    """Integreat model voor de deelname aan één sessie van een seminar
+
+    Attributes:
+        oid (int): object identifier
+        registration (IntegreatRegistration): inschrijving waartoe de sessie hoort. Nullable
+        attended (bool): deelnemer was aanwezig op de sessie. Nullable
+    """
+
+    oid = models.BigIntegerField(db_column="OID", primary_key=True)
+    registration = models.ForeignKey(
+        IntegreatRegistration, models.DO_NOTHING, db_column="Registration", blank=True, null=True
+    )
+    attended = models.BooleanField(db_column="Attended", blank=True, null=True)
+
+    class Meta:
+        app_label = "inschrijfbeheer"
+        managed = False
+        db_table = "Integreat_RegistrationSeminarSession"
 
 
 class IntegreatSeminarFreeFieldType(models.Model):

@@ -14,6 +14,7 @@ from inschrijfbeheer.models.integreat_models import (
     IntegreatParticipantType,
     IntegreatRegistration,
     IntegreatRegistrationfreefield,
+    IntegreatRegistrationSeminarSession,
     IntegreatSeminar,
     IntegreatSeminarFreeField,
     IntegreatSeminarFreeFieldType,
