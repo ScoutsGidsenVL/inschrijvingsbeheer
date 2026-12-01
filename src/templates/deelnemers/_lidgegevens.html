@@ -1,0 +1,49 @@
+{% load type_filters %}
+{% comment %}
+Lidgegevens van een deelnemer. Verwacht deelnemer, gegevens en ledenzoeker_url,
+zie utils/ledenzoeker.py:lidgegevens_context. Laad detail_pagina.css op de pagina.
+{% endcomment %}
+
+{% if deelnemer.foutboodschap %}
+    <p>Deze deelnemer is niet gevonden in de groepsadministratie.</p>
+    <p><a href="{{ ledenzoeker_url }}" target="_blank" rel="noopener">Zoek {{ deelnemer }} in de ledenzoeker</a></p>
+{% else %}
+    {% if gegevens %}
+        <div class="detail-attribuut-container">
+            <div class="detail-attribuut-label">Naam</div>
+            <div class="detail-attribuut-waarde">
+                {{ gegevens.volledige_naam }}
+            </div>
+        </div>
+        <div class="detail-attribuut-container">
+            <div class="detail-attribuut-label">E-mailadres</div>
+            <div class="detail-attribuut-waarde">
+                {{ gegevens.emailadres }}
+            </div>
+        </div>
+        <div class="detail-attribuut-container">
+            <div class="detail-attribuut-label">Gsm-nummer</div>
+            <div class="detail-attribuut-waarde">
+                {{ gegevens.gsmnummer }}
+            </div>
+        </div>
+        <div class="detail-attribuut-container">
+            <div class="detail-attribuut-label">Geboortedatum</div>
+            <div class="detail-attribuut-waarde">
+                {{ gegevens.geboortedatum|formateer_iso_datum }}
+            </div>
+        </div>
+        <div class="detail-attribuut-container">
+            <div class="detail-attribuut-label">Groep</div>
+            <div class="detail-attribuut-waarde">
+                {{ gegevens.eerste_groep }}
+            </div>
+        </div>
+    {% else %}
+        <div class="foutboodschap">
+            <div class="foutboodschap-icoon">!</div>
+            <div class="foutboodschap-tekst">De gegevens van de deelnemer konden niet opgehaald worden</div>
+        </div>
+    {% endif %}
+    <p><a href="{{ ledenzoeker_url }}" target="_blank" rel="noopener">Open {{ deelnemer }} in de ledenzoeker</a></p>
+{% endif %}

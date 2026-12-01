@@ -134,10 +134,21 @@ def evenement_inschrijvingen(request: HttpRequest, id: str) -> HttpResponse:
     evenement = get_object_or_404(Evenement, id=id)
     zoekterm = request.GET.get("q", "")
 
-    kolommen = ["ID", "Lid", "Deelnemertype", "Tijdstip", "Betaald", "Annulatie", "Aanwezig"]
+    kolommen = [
+        "ID",
+        "Lid",
+        "Groep",
+        "Deelnemertype",
+        "Tijdstip",
+        "Betaald",
+        "Annulatie",
+        "Aanwezig",
+    ]
 
-    queryset = Inschrijving.objects.filter(evenement=id).select_related(
-        "deelnemertype", "evenement", "lid"
+    queryset = (
+        Inschrijving.objects.filter(evenement=id)
+        .select_related("deelnemertype", "evenement", "lid")
+        .order_by("lid__achternaam", "lid__voornaam", "id")
     )
     if zoekterm:
         queryset = queryset.filter(

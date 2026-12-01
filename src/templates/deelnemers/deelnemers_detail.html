@@ -1,5 +1,5 @@
 {% extends "deelnemers/deelnemers_base.html" %}
-{% load static type_filters %}
+{% load static %}
 
 {% block extra_deelnemers_headers %}
     <link rel="stylesheet" href="{% static "styles/detail_pagina.css" %}">
@@ -7,53 +7,59 @@
 
 {% block deelnemers_content %}
 
-{% if gegevens %}
+<h2 id="algemeen">Algemeen</h2>
+{% include "deelnemers/_lidgegevens.html" %}
 
-<h1>{{ gegevens.volledige_naam }}</h1>
-
-<div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">E-mailadres</div>
-    <div class="detail-attribuut-waarde">
-        {{ gegevens.emailadres }}
-    </div>
-</div>
-<div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">Gsm-nummer</div>
-    <div class="detail-attribuut-waarde">
-        {{ gegevens.gsmnummer }}
-    </div>
-</div>
-<div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">Adres</div>
-    <div class="detail-attribuut-waarde">
-        {% for adres in gegevens.adressen %}
-            {% if adres.postadres %}
-                {{ adres.straat }} {{ adres.nummer }}{% if adres.bus %} bus {{ adres.bus }}{% endif %}<br>
-                {{ adres.postcode }} {{ adres.gemeente }}
-            {% endif %}
-        {% endfor %}
-    </div>
-</div>
-<div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">Geboortedatum</div>
-    <div class="detail-attribuut-waarde">
-        {{ gegevens.geboortedatum|formateer_iso_datum }}
-    </div>
-</div>
-<div class="detail-attribuut-container">
-    <div class="detail-attribuut-label">Groep</div>
-    <div class="detail-attribuut-waarde">
-        {{ gegevens.eerste_groep }}
-    </div>
-</div>
-
-{% else %}
-    <div class="foutboodschap">
-        <div class="foutboodschap-icoon">!</div>
-        <div class="foutboodschap-tekst">De gegevens van de deelnemer konden niet opgehaald worden</div>
-    </div>
+{% if weez_inschrijvingen is not None %}
+<h3>Inschrijvingen in Weezevent</h3>
+<ul>
+    {% for inschrijving in weez_inschrijvingen %}
+        <li>
+            <a href="https://admin.weezevent.com/ticket/O464400/E{{ inschrijving.evenement.id }}/manager/attendees/{{ inschrijving.id }}" target="_blank" rel="noopener">{{ inschrijving.evenement }}</a>
+        </li>
+    {% empty %}
+        <li>Geen inschrijvingen in Weezevent gevonden.</li>
+    {% endfor %}
+</ul>
 {% endif %}
 
-<p><a href="{{ ledenzoeker_url }}" target="_blank" rel="noopener">Open {{ deelnemer }} in de ledenzoeker</a></p>
+<h2 id="inschrijvingen">Inschrijvingen</h2>
+<form method="get" action="#inschrijvingen" class="inschrijving-filter">
+    <label>
+        Zoek evenement
+        <input type="textfield" name="q" value="{{ request.GET.q }}" placeholder="Zoek evenement">
+    </label>
+    <label>Aanwezigheid
+        <select name="aanwezig" id="aanwezig">
+            <option value="" {% if not request.GET.aanwezig %}selected{% endif %}>Alle</option>
+            <option value="1" {% if request.GET.aanwezig == "1" %}selected{% endif %}>Aanwezig</option>
+            <option value="0" {% if request.GET.aanwezig == "0" %}selected{% endif %}>Afwezig</option>
+        </select>
+    </label>
+    <button type="submit">Filter</button>
+</form>
+
+<table class="inschrijving-tabel">
+    <thead>
+        <tr>
+            <th>Evenement</th>
+            <th>Deelnemertype</th>
+            <th>Betaald</th>
+            <th>Aanwezig</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for inschrijving in inschrijvingen %}
+            <tr class="inschrijving-rij" onclick="window.location.href='{% url "inschrijving_detail" inschrijving_id=inschrijving.id %}'">
+                <td>{{ inschrijving.evenement }}</td>
+                <td>{{ inschrijving.deelnemertype }}</td>
+                <td>{{ inschrijving.prijs|default:"" }}</td>
+                <td><input type="checkbox" disabled {% if inschrijving.annulatie == None %}checked{% endif %}></td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% include "widgets/paginering.html" with pagina=pagina anker="#inschrijvingen" %}
 
 {% endblock deelnemers_content %}

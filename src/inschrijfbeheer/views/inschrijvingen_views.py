@@ -2,19 +2,23 @@
 
 ## Functies:
     **inschrijvingen_detail:** Geeft een view voor het tonen van alle details van een inschrijving
+    **inschrijvingen_vragen:** Bewaart aangepaste antwoorden van een Weez-inschrijving
 """
 
 import logging
 
 from django.contrib import messages
+from django.db.models import F
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 
 from inschrijfbeheer.mapping.logic.weez_mappers import weez_sleutel_van
 from inschrijfbeheer.models import Inschrijving, InschrijvingVraagAntwoord
 from inschrijfbeheer.tasks import defer_synchroniseer_inschrijvingen
 from inschrijfbeheer.utils.attesten import genereer_deelname_attest
 from inschrijfbeheer.utils.auth import check_rollen
+from inschrijfbeheer.utils.ledenzoeker import lidgegevens_context
 from inschrijfbeheer.utils.mailer import stuur_attest_mail
 from inschrijfbeheer.utils.weez_api import doe_weez_patch, maak_sessie
 
@@ -26,6 +30,9 @@ def inschrijvingen_detail(request: HttpRequest, inschrijving_id: str) -> HttpRes
     """View voor het tonen van de details van een inschrijving.
     Deze view wordt gebruikt voor `/inschrijvingen/<id>`
 
+    Eén pagina met de algemene informatie, de gegevens van de deelnemer, de vragen
+    en de andere inschrijvingen van dezelfde deelnemer.
+
     Args:
         request (HttpRequest): HTTP request voor de pagina
         inschrijving_id (str): id van de inschrijving
@@ -33,12 +40,20 @@ def inschrijvingen_detail(request: HttpRequest, inschrijving_id: str) -> HttpRes
     Returns:
         HttpResponse: HTML document dat de pagina voorstelt
     """
-    inschrijving = Inschrijving.objects.select_related("lid", "evenement").get(id=inschrijving_id)
+    inschrijving = Inschrijving.objects.select_related("lid", "evenement", "deelnemertype").get(
+        id=inschrijving_id
+    )
 
     vraag_antwoorden = (
         InschrijvingVraagAntwoord.objects.filter(inschrijving=inschrijving_id)
         .select_related("vraag", "vraag__type")
         .order_by("vraag__volgorde")
+    )
+    andere_inschrijvingen = (
+        Inschrijving.objects.filter(lid=inschrijving.lid)
+        .exclude(id=inschrijving.id)
+        .select_related("evenement", "deelnemertype")
+        .order_by(F("evenement__starttijd").desc(nulls_last=True), "id")
     )
     return render(
         request,
@@ -46,12 +61,32 @@ def inschrijvingen_detail(request: HttpRequest, inschrijving_id: str) -> HttpRes
         {
             "vraag_antwoorden": vraag_antwoorden,
             "inschrijving": inschrijving,
+            "andere_inschrijvingen": andere_inschrijvingen,
+            "deelnemer": inschrijving.lid,
+            **lidgegevens_context(inschrijving.lid),
         },
     )
 
 
 @check_rollen
 def inschrijvingen_vragen(request: HttpRequest, inschrijving_id: str) -> HttpResponse:
+    """Bewaart de aangepaste antwoorden van een Weez-inschrijving.
+    Deze view wordt gebruikt voor `/inschrijvingen/<id>/vragen`
+
+    De vragen staan op de detailpagina van de inschrijving. Een GET stuurt daarheen,
+    een POST bewaart de antwoorden in Weez en plant een inschrijvingensync in.
+
+    Args:
+        request (HttpRequest): HTTP request voor de pagina
+        inschrijving_id (str): id van de inschrijving
+
+    Returns:
+        HttpResponse: redirect naar de vragen op de detailpagina
+    """
+    detail_url = reverse("inschrijving_detail", kwargs={"inschrijving_id": inschrijving_id})
+    if request.method != "POST":
+        return redirect(f"{detail_url}#vragen")
+
     inschrijving = Inschrijving.objects.select_related("lid", "evenement", "deelnemertype").get(
         id=inschrijving_id
     )
@@ -61,28 +96,18 @@ def inschrijvingen_vragen(request: HttpRequest, inschrijving_id: str) -> HttpRes
         .order_by("vraag__volgorde")
     )
 
-    if request.method == "POST":
-        if inschrijving.evenement.is_weez:
-            form_data = {}
-            for vraag_antwoord in vraag_antwoorden:
-                nieuw_antwoord = request.POST.get(f"antwoord_{vraag_antwoord.id}", "").strip()
-                vraag_antwoord.antwoord = nieuw_antwoord
-                form_data[weez_sleutel_van(vraag_antwoord.vraag)] = nieuw_antwoord
+    if inschrijving.evenement.is_weez:
+        form_data = {}
+        for vraag_antwoord in vraag_antwoorden:
+            nieuw_antwoord = request.POST.get(f"antwoord_{vraag_antwoord.id}", "").strip()
+            vraag_antwoord.antwoord = nieuw_antwoord
+            form_data[weez_sleutel_van(vraag_antwoord.vraag)] = nieuw_antwoord
 
-            stuur_weezevent_update(inschrijving, form_data)
+        stuur_weezevent_update(inschrijving, form_data)
 
-            defer_synchroniseer_inschrijvingen(evenement_id=inschrijving.evenement.id)
+        defer_synchroniseer_inschrijvingen(evenement_id=inschrijving.evenement.id)
 
-        return redirect("inschrijving_vragen", inschrijving_id=inschrijving_id)
-
-    return render(
-        request,
-        "inschrijvingen/inschrijvingen_vragen.html",
-        {
-            "vraag_antwoorden": vraag_antwoorden,
-            "inschrijving": inschrijving,
-        },
-    )
+    return redirect(f"{detail_url}#vragen")
 
 
 def stuur_weezevent_update(inschrijving: Inschrijving, antwoorden: dict[str, str]) -> None:

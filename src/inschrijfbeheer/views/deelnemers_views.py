@@ -5,10 +5,7 @@ De views in deze module worden gebruikt voor het pad `/deelnemers/*`
 ## Functies:
     **deelnemers_lijst:** Geeft een view voor het oplijsten van alle deelnemers
     **deelnemers_detail:** Geeft een view voor het tonen van details over een deelnemer
-    **deelnemers_inschrijvingen:** View voor inshrijvingen van een deelnemer
 """
-
-from urllib.parse import urlencode
 
 from django.db.models import F, Q
 from django.db.models.lookups import IsNull
@@ -17,11 +14,8 @@ from django.shortcuts import render
 
 from inschrijfbeheer.models import Deelnemer, Inschrijving
 from inschrijfbeheer.utils.auth import check_rollen
+from inschrijfbeheer.utils.ledenzoeker import lidgegevens_context
 from inschrijfbeheer.utils.paginering import pagineer
-from inschrijfbeheer.utils.soap import haal_lidgegevens
-
-LEDENZOEKER_URL = "https://intranet.scoutsengidsenvlaanderen.be/bin/ledenzoeker_GA/ledenzoeker.asp"
-LIDDETAIL_URL = "https://intranet.scoutsengidsenvlaanderen.be/bin/ledenzoeker_GA/liddetail.asp"
 
 
 @check_rollen
@@ -67,57 +61,8 @@ def deelnemers_detail(request: HttpRequest, id: str) -> HttpResponse:
     """View voor het weergeven van de details van een deelnemer.
     Deze view wordt gebruikt voor `/deelnemers/<str:id>/`
 
-    Args:
-        request (HttpRequest): HTTP request voor de pagina
-        id (str): id van de deelnemer, wordt bepaald door de URL
-
-    Returns:
-        HttpResponse: HTML document dat de pagina voorstelt
-    """
-    deelnemer = Deelnemer.objects.get(id=id)
-    if deelnemer.foutboodschap is not None:
-        # Links om de deelnemer manueel terug te vinden: de inschrijvingen in Weez
-        # en een zoekopdracht op naam in de ledenzoeker
-        inschrijvingen = Inschrijving.objects.filter(lid=deelnemer, is_weez=True).select_related(
-            "evenement"
-        )
-        naam = f"{deelnemer.voornaam}{deelnemer.achternaam}"
-        ledenzoeker_url = f"{LEDENZOEKER_URL}?{urlencode({'Naam': naam})}"
-        return render(
-            request,
-            "deelnemers/deelnemers_ongeldig.html",
-            {
-                "deelnemer": deelnemer,
-                "inschrijvingen": inschrijvingen,
-                "ledenzoeker_url": ledenzoeker_url,
-            },
-        )
-
-    try:
-        gegevens = haal_lidgegevens(id)
-    except Exception:
-        gegevens = None
-
-    # Het id van een geldige deelnemer is het lid-id uit de GA, waarmee de ledenzoeker
-    # rechtstreeks de detailpagina van het lid opent
-    ledenzoeker_url = f"{LIDDETAIL_URL}?{urlencode({'gaid': deelnemer.id})}"
-    return render(
-        request,
-        "deelnemers/deelnemers_detail.html",
-        {
-            "deelnemer": deelnemer,
-            "gegevens": gegevens,
-            "ledenzoeker_url": ledenzoeker_url,
-        },
-    )
-
-
-@check_rollen
-def deelnemers_inschrijvingen(request: HttpRequest, id: str) -> HttpResponse:
-    """View die alle inschrijvingen voor een deelnemer oplijst.
-    Deze view wordt gebruikt voor /deelnemers/<id>/inschrijvingen.
-
-    De pagina laat filtering toe op basis van:
+    Eén pagina met de lidgegevens en daaronder de inschrijvingen van de deelnemer.
+    De inschrijvingen laten filtering toe op basis van:
      - de naam of het id van een evenement
      - de aanwezigheid van de deelnemer
 
@@ -132,7 +77,16 @@ def deelnemers_inschrijvingen(request: HttpRequest, id: str) -> HttpResponse:
     zoekterm = request.GET.get("q", "")
     aanwezig_filter = request.GET.get("aanwezig", "")
 
-    inschrijvingen = Inschrijving.objects.filter(lid=id).select_related("evenement")
+    inschrijvingen = (
+        Inschrijving.objects.filter(lid=id)
+        .select_related("evenement", "deelnemertype")
+        .order_by(F("evenement__starttijd").desc(nulls_last=True), "id")
+    )
+
+    # Een deelnemer die niet in de GA staat, vind je manueel terug via zijn inschrijvingen in Weez
+    weez_inschrijvingen = (
+        inschrijvingen.filter(is_weez=True) if deelnemer.foutboodschap is not None else None
+    )
 
     if zoekterm:
         inschrijvingen = inschrijvingen.filter(
@@ -148,11 +102,14 @@ def deelnemers_inschrijvingen(request: HttpRequest, id: str) -> HttpResponse:
 
     return render(
         request,
-        "deelnemers/deelnemers_inschrijvingen.html",
+        "deelnemers/deelnemers_detail.html",
         {
-            "inschrijvingen": pagina,
             "deelnemer": deelnemer,
-            "querystring": querystring,
+            "weez_inschrijvingen": weez_inschrijvingen,
+            "inschrijvingen": pagina,
             "pagina": pagina,
+            "querystring": querystring,
+            **lidgegevens_context(deelnemer),
         },
     )
+

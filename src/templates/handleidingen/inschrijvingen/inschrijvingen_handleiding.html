@@ -5,23 +5,31 @@
 {% block handleiding_titel %}Inschrijvingen{% endblock handleiding_titel %}
 
 {% block handleiding_content %}
-<p>Je komt op deze pagina via de inschrijvingenlijst van een <a href="/handleidingen/evenementen/detail">evenement</a> of een <a href="/handleidingen/deelnemers/detail">deelnemer</a>. Ze bestaat uit twee tabbladen.</p>
+<p>Je komt op deze pagina via de inschrijvingenlijst van een <a href="/handleidingen/evenementen/detail">evenement</a> of een <a href="/handleidingen/deelnemers/detail">deelnemer</a>. Ze toont alles over één inschrijving. Met de links bovenaan spring je naar een onderdeel.</p>
 
 <nav class="handleiding-tabblad-lijst">
     <a href="#algemeen">Algemeen</a>
+    <a href="#deelnemer">Deelnemer</a>
     <a href="#vragen">Vragen</a>
+    <a href="#andere-inschrijvingen">Andere inschrijvingen</a>
 </nav>
 
 <p>Komt de inschrijving uit Weez, dan zie je ook het Weez-logo. Klik erop om naar die inschrijving in Weez te gaan.</p>
 
 <h2 id="algemeen">Algemeen</h2>
-<p>Dit tabblad toont algemene informatie over de inschrijving. Je downloadt hier ook het deelname-attest, of mailt het naar de deelnemer.</p>
+<p>Bovenaan staat de algemene informatie over de inschrijving. Je downloadt hier ook het deelname-attest, of mailt het naar de deelnemer.</p>
+
+<h2 id="deelnemer">Deelnemer</h2>
+<p>Hier zie je dezelfde lidgegevens als op de <a href="/handleidingen/deelnemers/detail">detailpagina van de deelnemer</a>, met een link naar de ledenzoeker.</p>
 
 <h2 id="vragen">Vragen</h2>
-<p>Dit tabblad lijst alle antwoorden op vragen op. Gaat het om een Weez-inschrijving, dan pas je die antwoorden hier ook aan.</p>
+<p>Hier staan alle antwoorden op de vragen. Gaat het om een Weez-inschrijving, dan pas je die antwoorden hier ook aan.</p>
 
 <div class="waarschuwing">
     <div class="waarschuwing-icoon">!</div>
     <div class="waarschuwing-tekst">Pas je een antwoord aan, dan synchroniseren alle inschrijvingen van het evenement opnieuw. Mogelijk moeten meerdere deelnemers aangepast worden, dus dit is een kostelijke handeling.</div>
 </div>
+
+<h2 id="andere-inschrijvingen">Andere inschrijvingen</h2>
+<p>Onderaan zie je de andere evenementen waarvoor dezelfde deelnemer inschreef, het recentste eerst. Klik op een rij om naar die inschrijving te gaan.</p>
 {% endblock handleiding_content %}

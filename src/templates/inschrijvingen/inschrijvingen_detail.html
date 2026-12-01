@@ -16,7 +16,7 @@
     </div>
 {% endif %}
 
-<h2>Algemene informatie</h2>
+<h2 id="algemeen">Algemene informatie</h2>
 
 <div class="detail-attribuut-container">
     <div class="detail-attribuut-label">Evenement</div>
@@ -48,5 +48,70 @@
 {% if not inschrijving.annulatie %}
     <button onclick="window.location.href='{% url "inschrijving_attest_download" inschrijving_id=inschrijving.id %}'">Download attest</button>
     <button onclick="window.location.href='{% url "inschrijving_attest_mail" inschrijving_id=inschrijving.id %}'">Mail attest</button>
+{% endif %}
+
+<h2 id="deelnemer">Deelnemer</h2>
+{% include "deelnemers/_lidgegevens.html" %}
+
+<h2 id="vragen">Vragen</h2>
+{% if vraag_antwoorden %}
+<form method="post" action="{% url "inschrijving_vragen" inschrijving_id=inschrijving.id %}" class="vraag-antwoorden-form">
+    {% csrf_token %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Vraag</th>
+                <th>Type</th>
+                <th>Antwoord</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vraag_antwoord in vraag_antwoorden %}
+            <tr>
+                <td>{{ vraag_antwoord.vraag.vraag }}</td>
+                <td>{{ vraag_antwoord.vraag.type.naam|default:"-" }}</td>
+                {% if inschrijving.evenement.is_weez %}
+                    <td>
+                        <input type="text" name="antwoord_{{ vraag_antwoord.id }}" value="{{ vraag_antwoord.antwoord|default:"" }}">
+                    </td>
+                {% else %}
+                    <td>
+                        {{ vraag_antwoord.antwoord|default:"" }}
+                    </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <button type="submit">Wijzigingen opslaan</button>
+</form>
+{% else %}
+<p>Voor deze inschrijving zijn geen antwoorden op vragen geregistreerd.</p>
+{% endif %}
+
+<h2 id="andere-inschrijvingen">Andere inschrijvingen</h2>
+{% if andere_inschrijvingen %}
+<table class="inschrijving-tabel">
+    <thead>
+        <tr>
+            <th>Evenement</th>
+            <th>Deelnemertype</th>
+            <th>Betaald</th>
+            <th>Aanwezig</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for andere in andere_inschrijvingen %}
+            <tr class="inschrijving-rij" onclick="window.location.href='{% url "inschrijving_detail" inschrijving_id=andere.id %}'">
+                <td>{{ andere.evenement }}</td>
+                <td>{{ andere.deelnemertype|default:"" }}</td>
+                <td>{{ andere.prijs|default:"" }}</td>
+                <td><input type="checkbox" disabled {% if andere.aanwezig %}checked{% endif %}></td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Deze deelnemer heeft geen andere inschrijvingen.</p>
 {% endif %}
 {% endblock inschrijvingen_content %}

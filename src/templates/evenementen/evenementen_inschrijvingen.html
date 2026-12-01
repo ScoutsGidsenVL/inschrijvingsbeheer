@@ -25,6 +25,7 @@
         <tr>
             <th>ID</th>
             <th>Deelnemer</th>
+            <th>Groep</th>
             <th>Deelnemertype</th>
             <th>Tijdstip</th>
             <th>Betaald</th>
@@ -39,6 +40,7 @@
                 {% if inschrijving.lid.foutboodschap %}title="{{ inschrijving.lid.foutboodschap }}"{% endif %}>
                 <td>{{ inschrijving.id }}</td>
                 <td>{{ inschrijving.lid }}</td>
+                <td>{{ inschrijving.lid.groep|default:"" }}</td>
                 <td>{{ inschrijving.deelnemertype }}</td>
                 <td>{{ inschrijving.tijdstip|date:"DATETIME_FORMAT" }}</td>
                 <td>{{ inschrijving.prijs }}</td>

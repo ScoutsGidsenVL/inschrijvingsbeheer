@@ -1,6 +1,5 @@
 from inschrijfbeheer.views.deelnemers_views import (
     deelnemers_detail,
-    deelnemers_inschrijvingen,
     deelnemers_lijst,
 )
 from inschrijfbeheer.views.evenementen_views import (

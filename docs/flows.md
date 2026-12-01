@@ -7,7 +7,7 @@ Omdat bepaalde functionaliteiten aanpassingen maken in de Weez API wordt in dit 
 > [!WARNING]
 > Dit is de enige flow die niet te doen valt zonder de oude API en daarom dus ook gebruik maakt van een oude endpoint
 
-Het is mogelijk om via `/inschrijvingen/<id>/vragen` de vragen van een deelnemer aan te passen.
+Je past de antwoorden van een deelnemer aan in het onderdeel Vragen op de detailpagina van de inschrijving (`/inschrijvingen/<id>`). Het formulier post naar `/inschrijvingen/<id>/vragen`.
  1. Bij het opslaan van deze vragen worden de vragen van de deelnemer geüpdatet via de Weez API.
  2. Vervolgens wordt een synchronisatie van de deelnemers van het evenement waarvoor de inschrijving geldde opgeroepen via een taak.
  3. Deze taak synchroniseert dan alle inschrijvingen opnieuw om een eventuele deduplicatie van inschrijvingen uit te voeren.
